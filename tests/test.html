@@ -1880,6 +1880,12 @@
     put(lp, M.specSave(lp, null, '# Top\n[It stops]{REQ-001} on reset. [Background.]{std}\nUses: Top', 'Ann'));
     var md2 = M.specMarkdown(lp);
     ok(md2.indexOf('It stops [REQ-001] on reset. Background.') > 0 && md2.indexOf('*Uses: Top*') > 0 && md2.indexOf('| REQ-001 | Relays off | Top |') > 0, 'specMarkdown turns links into refs, drops standard marks, and says where each requirement is described', md2);
+    // Scribe starts a block on a gist, list, table, fence, or Uses line with no blank line before it;
+    // Markdown would fold that line into the paragraph or quote above, so the export separates them.
+    var bp = M.newProject({ name: 'Blocks', checklists: [], profile: [] }, 'Ann', T); bp.spec = {};
+    put(bp, M.specSave(bp, null, '# Top\n> The gist.\nFirst line\nsame paragraph.\n- one\n- two\nAfter the list.\n| A | B |\n| --- | --- |\n| 1 | 2 |\nAfter the table.\n```\nx = 1;\n\ny = 2;\n```\nCheck: a note.\nUses: Top', 'Ann'));
+    var md3 = M.specMarkdown(bp);
+    ok(md3.indexOf('## Top\n\n> The gist.\n\nFirst line\nsame paragraph.\n\n- one\n- two\n\nAfter the list.\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nAfter the table.\n\n```\nx = 1;\n\ny = 2;\n```\n\nCheck: a note.\n\n*Uses: Top*\n') > 0, 'specMarkdown puts a blank line between blocks, so a gist, list, table, or Uses line stays its own block', md3);
   })();
 
   // EE's vocabulary: subcircuit kinds, Connects and Supplies with signal and rail names, and Parts.
